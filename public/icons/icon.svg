@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="UPI Spend Analyzer">
+  <rect width="512" height="512" rx="96" fill="#0f766e" />
+  <rect x="88" y="296" width="68" height="128" rx="16" fill="#99f6e4" />
+  <rect x="182" y="220" width="68" height="204" rx="16" fill="#5eead4" />
+  <rect x="276" y="148" width="68" height="276" rx="16" fill="#ffffff" />
+  <path d="M388 128l44 44-44 44" fill="none" stroke="#99f6e4" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M356 172h76" fill="none" stroke="#99f6e4" stroke-width="24" stroke-linecap="round" />
+  <rect x="76" y="424" width="360" height="16" rx="8" fill="#ccfbf1" opacity="0.7" />
+</svg>
