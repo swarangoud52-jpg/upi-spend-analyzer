@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { formatINR } from '../lib/analytics';
 import {
   CATEGORIES,
-  type CategorizedTransaction,
   type Category,
+  type FlaggedTransaction,
 } from '../types/transaction';
 
 interface TransactionTableProps {
-  transactions: CategorizedTransaction[];
+  transactions: FlaggedTransaction[];
 }
 
 type TypeFilter = 'all' | 'debit' | 'credit';
@@ -16,12 +16,14 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | Category>('all');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const [flaggedOnly, setFlaggedOnly] = useState(false);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
 
     return transactions
       .filter((tx) => {
+        if (flaggedOnly && tx.flags.length === 0) return false;
         if (categoryFilter !== 'all' && tx.category !== categoryFilter) return false;
         if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
         if (!query) return true;
@@ -29,11 +31,16 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
           tx.merchant.toLowerCase().includes(query) ||
           tx.description.toLowerCase().includes(query) ||
           tx.category.toLowerCase().includes(query) ||
-          tx.date.includes(query)
+          tx.date.includes(query) ||
+          tx.flags.some(
+            (flag) =>
+              flag.label.toLowerCase().includes(query) ||
+              flag.reason.toLowerCase().includes(query),
+          )
         );
       })
       .sort((a, b) => b.date.localeCompare(a.date));
-  }, [transactions, search, categoryFilter, typeFilter]);
+  }, [transactions, search, categoryFilter, typeFilter, flaggedOnly]);
 
   return (
     <section className="card" aria-labelledby="transactions-heading">
@@ -41,6 +48,14 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
         <h2 id="transactions-heading">
           Transactions ({filtered.length} of {transactions.length})
         </h2>
+        <label className="checkbox-inline">
+          <input
+            type="checkbox"
+            checked={flaggedOnly}
+            onChange={(e) => setFlaggedOnly(e.target.checked)}
+          />
+          Flagged only
+        </label>
       </div>
 
       <div className="table-controls">
@@ -48,7 +63,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search merchant, description, category, or date…"
+          placeholder="Search merchant, description, category, flag, or date…"
           aria-label="Search transactions"
         />
         <select
@@ -84,6 +99,7 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
                 <th>Date</th>
                 <th>Merchant</th>
                 <th>Category</th>
+                <th>Flags</th>
                 <th>Description</th>
                 <th className="num">Debit</th>
                 <th className="num">Credit</th>
@@ -97,7 +113,26 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
                   <td>
                     <span className="badge">{tx.category}</span>
                   </td>
-                  <td className="desc-cell">{tx.description}</td>
+                  <td>
+                    {tx.flags.length === 0 ? (
+                      <span className="muted">—</span>
+                    ) : (
+                      <div className="flag-badges">
+                        {tx.flags.map((flag) => (
+                          <span
+                            key={flag.type}
+                            className={`badge badge-${flag.type}`}
+                            title={flag.reason}
+                          >
+                            {flag.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </td>
+                  <td className="desc-cell" title={tx.description}>
+                    {tx.description}
+                  </td>
                   <td className="num stat-debit">
                     {tx.debit > 0 ? formatINR(tx.debit) : '—'}
                   </td>

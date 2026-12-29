@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { CategoryRulesEditor } from './components/CategoryRulesEditor';
 import { CsvUploader } from './components/CsvUploader';
 import { Dashboard } from './components/Dashboard';
+import { FlaggedAlerts } from './components/FlaggedAlerts';
 import { TransactionTable } from './components/TransactionTable';
 import {
   categorizeTransactions,
   DEFAULT_CATEGORY_RULES,
 } from './lib/categorizer/categorizer';
+import { detectAnomalies } from './lib/detector/anomalyDetector';
 import type { CategoryRule, ParsedTransaction } from './types/transaction';
 
 function App() {
@@ -18,6 +20,8 @@ function App() {
     [transactions, rules],
   );
 
+  const flagged = useMemo(() => detectAnomalies(categorized), [categorized]);
+
   return (
     <main className="app">
       <header className="app-header">
@@ -27,10 +31,11 @@ function App() {
 
       <CsvUploader onTransactionsParsed={setTransactions} />
 
-      {categorized.length > 0 && (
+      {flagged.length > 0 && (
         <>
-          <Dashboard transactions={categorized} />
-          <TransactionTable transactions={categorized} />
+          <Dashboard transactions={flagged} />
+          <FlaggedAlerts transactions={flagged} />
+          <TransactionTable transactions={flagged} />
         </>
       )}
 

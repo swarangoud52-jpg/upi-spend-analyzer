@@ -64,3 +64,15 @@ export interface CategorizedTransaction extends ParsedTransaction {
   merchant: string;
   category: Category;
 }
+
+export type FlagType = 'recurring' | 'duplicate' | 'large';
+
+export interface TransactionFlag {
+  type: FlagType;
+  label: string;
+  reason: string;
+}
+
+export interface FlaggedTransaction extends CategorizedTransaction {
+  flags: TransactionFlag[];
+}
