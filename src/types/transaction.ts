@@ -43,3 +43,24 @@ export interface ParseTransactionsResult {
   errors: RowError[];
   mappingError: string | null;
 }
+
+export type Category = 'Food' | 'Travel' | 'Bills' | 'Shopping' | 'Transfers' | 'Other';
+
+export const CATEGORIES: readonly Category[] = [
+  'Food',
+  'Travel',
+  'Bills',
+  'Shopping',
+  'Transfers',
+  'Other',
+];
+
+export interface CategoryRule {
+  category: Exclude<Category, 'Other'>;
+  keywords: string[];
+}
+
+export interface CategorizedTransaction extends ParsedTransaction {
+  merchant: string;
+  category: Category;
+}
