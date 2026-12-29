@@ -6,4 +6,4 @@
 - [x] 4. Dashboard and transaction table
 - [x] 5. Recurring, duplicate and large-expense detection, with tests
 - [x] 6. CSV export, error states, dark mode
-- [ ] 7. README with screenshots, GitHub Pages deploy with GitHub Actions
+- [x] 7. README with screenshots, GitHub Pages deploy with GitHub Actions
