@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { CategoryRulesEditor } from './components/CategoryRulesEditor';
 import { CsvUploader } from './components/CsvUploader';
+import { Dashboard } from './components/Dashboard';
+import { TransactionTable } from './components/TransactionTable';
 import {
   categorizeTransactions,
   DEFAULT_CATEGORY_RULES,
@@ -25,46 +27,14 @@ function App() {
 
       <CsvUploader onTransactionsParsed={setTransactions} />
 
-      <CategoryRulesEditor rules={rules} onChange={setRules} />
-
       {categorized.length > 0 && (
-        <section className="card" aria-labelledby="categorized-heading">
-          <h2 id="categorized-heading">
-            Categorized preview ({categorized.length} transaction
-            {categorized.length === 1 ? '' : 's'})
-          </h2>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Merchant</th>
-                  <th>Category</th>
-                  <th className="num">Debit</th>
-                  <th className="num">Credit</th>
-                </tr>
-              </thead>
-              <tbody>
-                {categorized.map((tx) => (
-                  <tr key={tx.id}>
-                    <td>{tx.date}</td>
-                    <td>{tx.merchant}</td>
-                    <td>
-                      <span className="badge">{tx.category}</span>
-                    </td>
-                    <td className="num">
-                      {tx.debit > 0 ? `₹${tx.debit.toLocaleString('en-IN')}` : '—'}
-                    </td>
-                    <td className="num">
-                      {tx.credit > 0 ? `₹${tx.credit.toLocaleString('en-IN')}` : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <>
+          <Dashboard transactions={categorized} />
+          <TransactionTable transactions={categorized} />
+        </>
       )}
+
+      <CategoryRulesEditor rules={rules} onChange={setRules} />
     </main>
   );
 }
