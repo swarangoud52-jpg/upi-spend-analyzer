@@ -61,6 +61,15 @@ export function CsvUploader({ onTransactionsParsed }: CsvUploaderProps) {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    if (!file.name.toLowerCase().endsWith('.csv') && file.type && !file.type.includes('csv')) {
+      setLoadError('Please select a .csv bank statement file.');
+      setCsvResult(null);
+      setSourceName(file.name);
+      onTransactionsParsed([]);
+      event.target.value = '';
+      return;
+    }
+
     try {
       const text = await file.text();
       loadCsvText(text, file.name);

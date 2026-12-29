@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { formatINR } from '../lib/analytics';
+import { downloadCsv, transactionsToCsv } from '../lib/exportCsv';
 import {
   CATEGORIES,
   type Category,
@@ -42,20 +43,35 @@ export function TransactionTable({ transactions }: TransactionTableProps) {
       .sort((a, b) => b.date.localeCompare(a.date));
   }, [transactions, search, categoryFilter, typeFilter, flaggedOnly]);
 
+  function handleExport() {
+    const csv = transactionsToCsv(filtered);
+    downloadCsv(csv, 'upi-spend-analyzed.csv');
+  }
+
   return (
     <section className="card" aria-labelledby="transactions-heading">
       <div className="upload-header">
         <h2 id="transactions-heading">
           Transactions ({filtered.length} of {transactions.length})
         </h2>
-        <label className="checkbox-inline">
-          <input
-            type="checkbox"
-            checked={flaggedOnly}
-            onChange={(e) => setFlaggedOnly(e.target.checked)}
-          />
-          Flagged only
-        </label>
+        <div className="table-header-actions">
+          <label className="checkbox-inline">
+            <input
+              type="checkbox"
+              checked={flaggedOnly}
+              onChange={(e) => setFlaggedOnly(e.target.checked)}
+            />
+            Flagged only
+          </label>
+          <button
+            type="button"
+            className="button"
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+          >
+            Export CSV
+          </button>
+        </div>
       </div>
 
       <div className="table-controls">
