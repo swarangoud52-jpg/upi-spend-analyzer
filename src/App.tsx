@@ -54,6 +54,7 @@ function App() {
     <main className="app">
       <header className="app-header">
         <div>
+          <p className="brand-eyebrow">Private Statement Ledger</p>
           <h1>UPI Spend Analyzer</h1>
           <p className="muted">Private, in-browser analysis of bank statement CSVs.</p>
         </div>

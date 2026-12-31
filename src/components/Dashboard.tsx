@@ -26,13 +26,31 @@ interface DashboardProps {
 }
 
 const CHART_COLORS = [
-  '#0f766e',
-  '#2563eb',
-  '#d97706',
-  '#dc2626',
-  '#7c3aed',
-  '#64748b',
+  '#e2e8f0',
+  '#d4af37',
+  '#60a5fa',
+  '#94a3b8',
+  '#93c5fd',
+  '#c7d2fe',
 ];
+
+const TOOLTIP_CONTENT_STYLE = {
+  backgroundColor: 'rgba(6, 16, 40, 0.94)',
+  border: '1px solid rgba(203, 213, 225, 0.32)',
+  borderRadius: '10px',
+  color: '#f8fafc',
+  boxShadow: '0 12px 28px rgba(2, 6, 23, 0.5)',
+};
+
+const TOOLTIP_ITEM_STYLE = {
+  color: '#e2e8f0',
+};
+
+const TOOLTIP_LABEL_STYLE = {
+  color: '#e6c86e',
+  fontWeight: 600,
+  marginBottom: '0.2rem',
+};
 
 const formatTooltipValue = (value: unknown): string => formatINR(Number(value ?? 0));
 
@@ -50,25 +68,41 @@ export function Dashboard({ transactions }: DashboardProps) {
         Spending dashboard
       </h2>
 
-      <div className="stats-grid">
-        <div className="card stat-card">
-          <span className="muted">Total Spent</span>
-          <strong className="stat-value stat-debit">{formatINR(totals.totalSpent)}</strong>
+      <div className="summary-card" aria-label="Spending summary">
+        <div className="summary-card-top">
+          <span className="summary-eyebrow">Statement Summary</span>
+          <span className="summary-chip" aria-hidden="true" />
         </div>
-        <div className="card stat-card">
-          <span className="muted">Total Received</span>
-          <strong className="stat-value stat-credit">{formatINR(totals.totalReceived)}</strong>
+
+        <div className="summary-card-figures">
+          <div className="summary-figure">
+            <span className="summary-label">Total Spent</span>
+            <strong className="summary-amount summary-amount-spent">
+              {formatINR(totals.totalSpent)}
+            </strong>
+          </div>
+          <div className="summary-figure">
+            <span className="summary-label">Total Received</span>
+            <strong className="summary-amount summary-amount-received">
+              {formatINR(totals.totalReceived)}
+            </strong>
+          </div>
         </div>
-        <div className="card stat-card">
-          <span className="muted">Net Cashflow</span>
-          <strong className={`stat-value ${totals.net >= 0 ? 'stat-credit' : 'stat-debit'}`}>
-            {totals.net >= 0 ? '+' : '-'}
-            {formatINR(Math.abs(totals.net))}
-          </strong>
-        </div>
-        <div className="card stat-card">
-          <span className="muted">Transactions</span>
-          <strong className="stat-value">{totals.count}</strong>
+
+        <div className="summary-card-footer">
+          <div className="summary-meta">
+            <span className="summary-meta-label">Net Cashflow</span>
+            <strong
+              className={`summary-meta-value ${totals.net >= 0 ? 'stat-credit' : 'stat-debit'}`}
+            >
+              {totals.net >= 0 ? '+' : '-'}
+              {formatINR(Math.abs(totals.net))}
+            </strong>
+          </div>
+          <div className="summary-meta">
+            <span className="summary-meta-label">Transactions</span>
+            <strong className="summary-meta-value">{totals.count}</strong>
+          </div>
         </div>
       </div>
 
@@ -98,8 +132,13 @@ export function Dashboard({ transactions }: DashboardProps) {
                       />
                     ))}
                   </Pie>
-                  <Tooltip formatter={formatTooltipValue} />
-                  <Legend />
+                  <Tooltip
+                    formatter={formatTooltipValue}
+                    contentStyle={TOOLTIP_CONTENT_STYLE}
+                    itemStyle={TOOLTIP_ITEM_STYLE}
+                    labelStyle={TOOLTIP_LABEL_STYLE}
+                  />
+                  <Legend wrapperStyle={{ color: '#dbe4f0', fontSize: '0.82rem' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -114,13 +153,28 @@ export function Dashboard({ transactions }: DashboardProps) {
             <div className="chart-box">
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={monthly}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-                  <XAxis dataKey="label" />
-                  <YAxis />
-                  <Tooltip formatter={formatTooltipValue} />
-                  <Legend />
-                  <Bar dataKey="spent" name="Spent" fill="#dc2626" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="received" name="Received" fill="#0f766e" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(203, 213, 225, 0.16)" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: '#b6c5da', fontSize: 12 }}
+                    axisLine={{ stroke: 'rgba(203, 213, 225, 0.28)' }}
+                    tickLine={{ stroke: 'rgba(203, 213, 225, 0.22)' }}
+                  />
+                  <YAxis
+                    tick={{ fill: '#b6c5da', fontSize: 12 }}
+                    axisLine={{ stroke: 'rgba(203, 213, 225, 0.28)' }}
+                    tickLine={{ stroke: 'rgba(203, 213, 225, 0.22)' }}
+                  />
+                  <Tooltip
+                    formatter={formatTooltipValue}
+                    contentStyle={TOOLTIP_CONTENT_STYLE}
+                    itemStyle={TOOLTIP_ITEM_STYLE}
+                    labelStyle={TOOLTIP_LABEL_STYLE}
+                    cursor={{ fill: 'rgba(203, 213, 225, 0.08)' }}
+                  />
+                  <Legend wrapperStyle={{ color: '#dbe4f0', fontSize: '0.82rem' }} />
+                  <Bar dataKey="spent" name="Spent" fill="#d4af37" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="received" name="Received" fill="#e2e8f0" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
